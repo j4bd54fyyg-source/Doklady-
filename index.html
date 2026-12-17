@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moje doklady</title>
+<meta name="theme-color" content="#b8f5d0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doklady">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<!-- Súkromie: táto stránka nič neposiela na internet. Žiadne fonty, analytika ani servery. Údaje sú iba v IndexedDB tohto zariadenia. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#0b0b0b);--fieldInk:light-dark(#0b0b0b,#b8f5d0);--card:light-dark(#f6f6f6,#161616);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.big{font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,7vw,48px)}h2{font-size:24px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.row:focus-visible{outline:3px solid #2bbf6a;outline-offset:2px}
+input,select,textarea{min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.hero{background:var(--field);color:var(--fieldInk);padding:calc(24px + env(safe-area-inset-top)) 0 28px;border-bottom:1px solid var(--line)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+.big{font-size:clamp(44px,11vw,80px)}
+.hero p{margin:6px 0 0}
+.lock{display:inline-block;font-size:13px;font-weight:600;border:1.5px solid var(--fieldInk);border-radius:99px;padding:2px 10px;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero button{border-color:var(--fieldInk);color:var(--fieldInk)}
+.hero button.pri{background:var(--fieldInk);color:var(--field)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;background:var(--fieldInk);border-radius:3px;min-width:2px}
+.bar span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+section{padding:28px 0}
+.panel{background:var(--card);border-radius:16px;padding:20px;margin-top:20px}
+.scanGrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px}
+.scanGrid img{width:100%;border-radius:10px;display:block;background:var(--line)}
+#reader{width:100%;border-radius:12px;overflow:hidden;background:#000}
+#reader video{width:100%!important;display:block}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.fields .wide{grid-column:1/-1}
+.status{font-size:14px;color:var(--mute);margin:8px 0}
+.status b{color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters input{flex:1 1 240px;width:auto}.filters select{width:auto;flex:0 1 170px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:38px;border-radius:99px;border-color:var(--line);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:20px 0}
+.totals div{border-top:2px solid var(--ink);padding-top:8px}
+.totals b{display:block;font-weight:800;font-size:26px}
+.totals span{font-size:14px;color:var(--mute)}
+.year{margin-top:28px}.year h2{font-size:32px;border-bottom:2px solid var(--ink);padding-bottom:8px}.year h2 span{font-weight:500;font-size:15px;color:var(--mute);margin-left:8px}
+.day{margin-top:18px}
+.day h3{font-size:15px;color:var(--mute);font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:start;background:none;border-radius:0;border-left:0;border-right:0;border-top:0;font-weight:400;min-height:56px}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--mint);color:#0b0b0b;white-space:nowrap}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:32px 0;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.danger{border-color:var(--bad);color:var(--bad)}
+.note{font-size:13px;color:var(--mute)}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:720px){.heroGrid,.scanGrid{grid-template-columns:minmax(0,1fr)}.scanGrid img{max-height:260px;object-fit:contain}dl{grid-template-columns:7.5em minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap heroGrid">
+    <div>
+      <h1>Moje doklady</h1>
+      <span class="lock">Offline · údaje len v tomto zariadení</span>
+      <p id="heroLabel">Výdavky tento mesiac</p>
+      <div class="big" id="heroSum">0,00 €</div>
+      <p id="heroCount">Zatiaľ žiadny doklad</p>
+      <div class="acts">
+        <button class="pri" id="scanBtn">Skenovať kód</button>
+        <button id="photoBtn">Odfotiť doklad</button>
+        <button id="manualBtn">Pridať ručne</button>
+      </div>
+      <input type="file" id="fileIn" accept="image/*" capture="environment" hidden>
+    </div>
+    <div>
+      <p style="margin-bottom:8px;font-weight:600">Posledných 6 mesiacov</p>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="panel" id="scanner" hidden>
+    <h2>Namierte na QR alebo čiarový kód</h2>
+    <div id="reader"></div>
+    <p class="status" id="scanSt">Spúšťam fotoaparát…</p>
+    <div class="btns"><button id="scanStop">Zrušiť</button></div>
+  </div>
+
+  <div class="panel" id="editor" hidden>
+    <h2 id="edTitle">Nový doklad</h2>
+    <div class="scanGrid">
+      <div>
+        <img id="prev" alt="Fotka dokladu" hidden>
+        <p class="status" id="st"></p>
+        <div class="btns" style="margin-top:0"><button type="button" id="addPhoto">Pridať fotku</button></div>
+        <div id="qrTmp" hidden></div>
+      </div>
+      <form id="form" class="fields">
+        <label>Typ
+          <select id="f_typ"><option>Bloček</option><option>Faktúra</option><option>Letenka</option><option>Iné</option></select>
+        </label>
+        <label>Dátum<input type="date" id="f_datum" required></label>
+        <label class="wide">Obchod / predajca / letecká spoločnosť<input id="f_predajca" placeholder="napr. Lidl, Ryanair"></label>
+        <label>Suma<input id="f_suma" inputmode="decimal" placeholder="0,00"></label>
+        <label>Mena<input id="f_mena" value="EUR"></label>
+        <label>DPH<input id="f_dph" inputmode="decimal" placeholder="0,00"></label>
+        <label>Číslo dokladu<input id="f_cislo"></label>
+        <label class="wide">Kód z QR / čiarového kódu<input id="f_kod" placeholder="vyplní sa po naskenovaní"></label>
+        <label class="wide">Popis / poznámka<textarea id="f_popis" rows="2" placeholder="napr. tankovanie, let BTS → LON"></textarea></label>
+        <div class="wide btns" style="margin-top:4px">
+          <button class="pri" type="submit" id="saveBtn">Uložiť doklad</button>
+          <button type="button" id="cancelBtn">Zrušiť</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel" id="detail" hidden></div>
+
+  <section>
+    <h2>História</h2>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Hľadať obchod, číslo, kód, poznámku…" aria-label="Hľadať">
+      <select id="yr" aria-label="Rok"><option value="">Všetky roky</option></select>
+      <select id="mon" aria-label="Mesiac"><option value="">Všetky mesiace</option></select>
+      <label style="flex:0 1 190px">Deň<input type="date" id="den"></label>
+      <button id="clrF" type="button">Zrušiť filtre</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="totals" id="totals"></div>
+    <div id="list"><p class="empty">Načítavam doklady…</p></div>
+  </section>
+
+  <section>
+    <h2>Záloha a export</h2>
+    <p class="note" style="font-size:15px;max-width:70ch">Doklady sú uložené iba v tomto zariadení. Raz za čas si urobte zálohu a uložte ju do Súborov (napr. iCloud Drive). Zo zálohy ich obnovíte aj na novom telefóne.</p>
+    <div class="btns">
+      <button class="pri" id="backupBtn">Uložiť zálohu</button>
+      <button id="restoreBtn">Obnoviť zo zálohy</button>
+      <button id="csvBtn">Export CSV pre účtovníctvo</button>
+    </div>
+    <input type="file" id="restoreIn" accept=".json,application/json" hidden>
+    <p class="note" id="storeNote"></p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="qr.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const TYPES=['Bloček','Faktúra','Letenka','Iné'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const money=(n,c='EUR')=>{try{return new Intl.NumberFormat('sk-SK',{style:'currency',currency:c||'EUR'}).format(n)}catch(e){return n.toFixed(2)+' '+c}};
+const MON=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'];
+const monName=k=>{const[y,m]=k.split('-');return MON[+m-1]+' '+y};
+const dayName=s=>{const[y,m,d]=String(s).split('-').map(Number);if(!y)return 'Bez dátumu';return new Date(y,m-1,d).toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const plural=n=>n==1?'doklad':n>1&&n<5?'doklady':'dokladov';
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
+
+/* ---- IndexedDB: everything stays on this device ---- */
+let idb;
+const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('doklady',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('docs',{keyPath:'id'});d.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(store,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)});
+const allDocs=()=>tx('docs','readonly',s=>s.getAll());
+const putDoc=d=>tx('docs','readwrite',s=>s.put(d));
+const delDoc=id=>tx('docs','readwrite',s=>s.delete(id));
+const getPhoto=id=>tx('photos','readonly',s=>s.get(id));
+const putPhoto=(id,b)=>tx('photos','readwrite',s=>s.put(b,id));
+const delPhoto=id=>tx('photos','readwrite',s=>s.delete(id));
+
+let docs=[],fType='',editing=null,photo=null,qr=null,urls=[];
+
+/* ---- render ---- */
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),m=$('mon').value,y=$('yr').value,dn=$('den').value;
+  return docs.filter(d=>(!fType||d.typ===fType)&&(!y||String(d.datum).startsWith(y))&&(!m||String(d.datum).startsWith(m))&&(!dn||d.datum===dn)&&
+    (!q||[d.predajca,d.cislo,d.kod,d.popis,d.typ,d.suma].join(' ').toLowerCase().includes(q)))
+   .sort((a,b)=>String(b.datum).localeCompare(a.datum)||(b.created||0)-(a.created||0));
+}
+const eur=d=>(d.mena||'EUR')==='EUR'?num(d.suma):0;
+function render(){
+  const nowM=today().slice(0,7);
+  const thisM=docs.filter(d=>String(d.datum).startsWith(nowM));
+  $('heroSum').textContent=money(thisM.reduce((s,d)=>s+eur(d),0));
+  $('heroCount').textContent=docs.length?`${thisM.length} ${plural(thisM.length)} v ${monName(nowM)} · spolu ${docs.length} v archíve`:'Zatiaľ žiadny doklad. Začnite tlačidlom nižšie.';
+  const ms=[];const t=new Date();for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+  const vals=ms.map(k=>docs.filter(d=>String(d.datum).startsWith(k)).reduce((s,d)=>s+eur(d),0));
+  const mx=Math.max(...vals,1);
+  $('bars').innerHTML=ms.map((k,i)=>`<div class="bar"><span>${MON[+k.slice(5)-1].slice(0,3)} ${k.slice(2,4)}</span><i style="width:${vals[i]/mx*100}%"></i><span>${money(vals[i])}</span></div>`).join('');
+  const years=[...new Set(docs.map(d=>String(d.datum).slice(0,4)).filter(Boolean))].sort().reverse();
+  const cy=$('yr').value;
+  $('yr').innerHTML='<option value="">Všetky roky</option>'+years.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('yr').value=years.includes(cy)?cy:'';
+  const yv=$('yr').value;
+  const months=[...new Set(docs.map(d=>String(d.datum).slice(0,7)).filter(k=>k&&(!yv||k.startsWith(yv))))].sort().reverse();
+  const cm=$('mon').value;
+  $('mon').innerHTML='<option value="">Všetky mesiace</option>'+months.map(k=>`<option value="${esc(k)}">${esc(monName(k))}</option>`).join('');
+  $('mon').value=months.includes(cm)?cm:'';
+  $('chips').innerHTML=['',...TYPES].map(x=>`<button aria-pressed="${fType===x}" data-t="${esc(x)}">${x||'Všetko'} (${docs.filter(d=>!x||d.typ===x).length})</button>`).join('');
+  const f=filtered();
+  const curs=[...new Set(f.map(d=>d.mena||'EUR'))];
+  const sumBy=c=>f.filter(d=>(d.mena||'EUR')===c).reduce((s,d)=>s+num(d.suma),0);
+  $('totals').innerHTML=`<div><b>${f.length}</b><span>dokladov vo výbere</span></div>`+
+    (curs.length?curs:['EUR']).map(c=>`<div><b>${esc(money(sumBy(c),c))}</b><span>spolu${curs.length>1?' v '+esc(c):''}</span></div>`).join('')+
+    `<div><b>${esc(money(f.filter(d=>(d.mena||'EUR')==='EUR').reduce((s,d)=>s+num(d.dph),0)))}</b><span>z toho DPH (EUR)</span></div>`;
+  if(!f.length){$('list').innerHTML=`<p class="empty">${docs.length?'Nič sa nenašlo. Skúste iný výraz alebo filter.':'Tu sa objavia vaše uložené doklady, zoradené podľa roka a dátumu.'}</p>`;return}
+  const yg={};f.forEach(d=>{const y=String(d.datum).slice(0,4)||'—';((yg[y]=yg[y]||{})[d.datum]=yg[y][d.datum]||[]).push(d)});
+  $('list').innerHTML=Object.keys(yg).sort().reverse().map(y=>{const g=yg[y],all=Object.values(g).flat();
+   return `<div class="year"><h2>${esc(y)} <span>${all.length} ${plural(all.length)} · ${esc(money(all.reduce((s,d)=>s+eur(d),0)))}</span></h2>`+
+   Object.keys(g).sort().reverse().map(day=>`<div class="day"><h3>${esc(dayName(day))}</h3>${g[day].map(d=>`
+    <button class="row" data-id="${esc(d.id)}"><span class="tag">${esc(d.typ)}</span>
+    <span class="t">${esc(d.predajca||'Bez názvu')}<small>${esc([d.popis,d.cislo&&'č. '+d.cislo].filter(Boolean).join(' · ')||' ')}</small></span>
+    <span class="amt">${esc(money(num(d.suma),d.mena))}</span></button>`).join('')}</div>`).join('')+'</div>'}).join('');
+}
+async function reload(){docs=await allDocs();render()}
+
+/* ---- code reading (on device) ---- */
+const isEkasa=c=>/^O-[0-9A-F]{32}$/i.test(c);
+function codeFound(code){
+  $('f_kod').value=code;
+  const st=[isEkasa(code)?'<b>Načítaný kód eKasa</b> (slovenský pokladničný bloček). Doplňte dátum, obchod a sumu.':'<b>Kód načítaný.</b> Doplňte údaje.'];
+  if(isEkasa(code))$('f_typ').value='Bloček';
+  const dup=docs.find(d=>d.kod===code&&d.id!==editing?.id);
+  if(dup)st.push(`<b>Pozor:</b> tento kód už máte uložený (${esc(dup.predajca||'')} ${esc(dup.datum)}).`);
+  $('st').innerHTML=st.join('<br>');
+}
+async function readCodeFromFile(file){
+  try{if('BarcodeDetector' in window){const r=await new BarcodeDetector().detect(await createImageBitmap(file));if(r.length)return r[0].rawValue}}catch(e){}
+  try{if(window.Html5Qrcode){const h=new Html5Qrcode('qrTmp',{verbose:false});const r=await h.scanFile(file,false);try{h.clear()}catch(e){}return r}}catch(e){}
+  return '';
+}
+async function startScan(){
+  closeEditor();$('detail').hidden=true;
+  if(!window.Html5Qrcode){toast('Skener sa nenačítal');return}
+  $('scanner').hidden=false;$('scanSt').textContent='Spúšťam fotoaparát…';
+  $('scanner').scrollIntoView({behavior:'smooth',block:'start'});
+  qr=new Html5Qrcode('reader',{verbose:false});
+  try{
+    await qr.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.8);return{width:s,height:Math.floor(s*.75)}}},async code=>{
+      await stopScan();openEditor(null,'Nový doklad');codeFound(code);
+    },()=>{});
+    $('scanSt').textContent='Držte kód v rámčeku. Pri dlhom bločku stačí QR kód dole.';
+  }catch(e){
+    $('scanSt').textContent='Fotoaparát sa nepodarilo spustiť. Povoľte mu prístup, alebo použite „Odfotiť doklad“.';
+  }
+}
+async function stopScan(){if(qr){try{await qr.stop()}catch(e){}try{qr.clear()}catch(e){}qr=null}$('scanner').hidden=true}
+
+/* ---- editor ---- */
+const F=['typ','datum','predajca','suma','mena','dph','cislo','kod','popis'];
+function showImg(el,blob){const u=URL.createObjectURL(blob);urls.push(u);el.src=u;el.hidden=false}
+async function openEditor(d,title){
+  editing=d||null;$('detail').hidden=true;
+  $('edTitle').textContent=title||(d?'Upraviť doklad':'Nový doklad');
+  F.forEach(k=>$('f_'+k).value=d?.[k]??({typ:'Bloček',mena:'EUR',datum:today()}[k]||''));
+  photo=null;$('st').innerHTML='';$('prev').hidden=true;
+  $('addPhoto').textContent=d?.foto?'Vymeniť fotku':'Pridať fotku';
+  if(d?.foto){const b=await getPhoto(d.id).catch(()=>null);if(b)showImg($('prev'),b)}
+  $('editor').hidden=false;$('editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeEditor(){$('editor').hidden=true;editing=null;photo=null;$('fileIn').value='';urls.forEach(URL.revokeObjectURL);urls=[]}
+async function shrink(file){
+  const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)return file;
+  const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.8));
+}
+async function onPhoto(file){
+  if(!file)return;
+  if($('editor').hidden)await openEditor(null,'Nový doklad z fotky');
+  photo=await shrink(file);showImg($('prev'),photo);
+  $('st').innerHTML='Hľadám QR / čiarový kód na fotke…';
+  const code=await readCodeFromFile(file);
+  if(code)codeFound(code);else $('st').innerHTML='Kód sa na fotke nenašiel. Vyplňte údaje ručne.';
+}
+
+$('scanBtn').onclick=startScan;
+$('scanStop').onclick=stopScan;
+$('photoBtn').onclick=()=>{stopScan();closeEditor();$('fileIn').click()};
+$('addPhoto').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>onPhoto(e.target.files[0]);
+$('manualBtn').onclick=()=>{stopScan();openEditor(null,'Nový doklad')};
+$('cancelBtn').onclick=closeEditor;
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const d=editing?{...editing}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:Date.now()};
+    F.forEach(k=>d[k]=$('f_'+k).value.trim());
+    d.mena=(d.mena||'EUR').toUpperCase();
+    if(photo){await putPhoto(d.id,photo);d.foto=true}
+    d.updated=Date.now();
+    await putDoc(d);
+    closeEditor();await reload();toast('Doklad uložený');
+  }catch(err){toast('Uloženie zlyhalo: v telefóne môže chýbať miesto.')}
+};
+
+/* ---- detail ---- */
+async function showDetail(id){
+  const d=docs.find(x=>x.id===id);if(!d)return;
+  $('editor').hidden=true;
+  const rows=[['Typ',d.typ],['Dátum',d.datum&&dayName(d.datum)],['Predajca',d.predajca],['Suma',money(num(d.suma),d.mena)],['DPH',d.dph&&money(num(d.dph),d.mena)],['Číslo dokladu',d.cislo],['Kód',d.kod],['Popis',d.popis]].filter(r=>r[1]);
+  $('detail').innerHTML=`<div class="scanGrid"><div>${d.foto?'<img id="dImg" alt="Fotka dokladu">':'<p class="note">Bez fotky</p>'}</div>
+   <div><h2>${esc(d.predajca||d.typ)}</h2><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+   <div class="btns"><button class="pri" id="dEdit">Upraviť</button><button id="dClose">Zavrieť</button><button class="danger" id="dDel">Vymazať</button></div>
+   <p class="note" id="dConf" hidden>Naozaj vymazať tento doklad aj s fotkou? <button class="danger" id="dYes">Áno, vymazať</button></p></div></div>`;
+  if(d.foto){const b=await getPhoto(d.id).catch(()=>null);if(b&&$('dImg'))showImg($('dImg'),b)}
+  $('detail').hidden=false;$('detail').scrollIntoView({behavior:'smooth',block:'start'});
+  $('dEdit').onclick=()=>openEditor(d);
+  $('dClose').onclick=()=>$('detail').hidden=true;
+  $('dDel').onclick=()=>$('dConf').hidden=false;
+  $('dYes').onclick=async()=>{try{await delDoc(d.id);await delPhoto(d.id);$('detail').hidden=true;await reload();toast('Doklad vymazaný')}catch(e){toast('Mazanie zlyhalo')}};
+}
+$('list').onclick=e=>{const r=e.target.closest('.row');if(r)showDetail(r.dataset.id)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){fType=b.dataset.t;render()}};
+$('q').oninput=render;$('mon').onchange=render;$('yr').onchange=()=>{$('mon').value='';$('den').value='';render()};$('den').onchange=render;
+$('clrF').onclick=()=>{$('q').value='';$('yr').value='';$('mon').value='';$('den').value='';fType='';render()};
+
+/* ---- save a file (share sheet on iPhone, download elsewhere) ---- */
+async function saveFile(name,blob){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return true}catch(e){if(e.name==='AbortError')return false}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
+}
+const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+$('backupBtn').onclick=async()=>{
+  const out={app:'moje-doklady',verzia:1,vytvorene:new Date().toISOString(),doklady:[]};
+  for(const d of docs){const x={...d};if(d.foto){const b=await getPhoto(d.id).catch(()=>null);if(b)x.fotoData=await b64(b)}out.doklady.push(x)}
+  const ok=await saveFile('doklady-zaloha-'+today()+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));
+  if(ok){try{localStorage.setItem('lastBackup',today())}catch(e){}note()}
+};
+$('restoreBtn').onclick=()=>$('restoreIn').click();
+$('restoreIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(j.app!=='moje-doklady'||!Array.isArray(j.doklady))throw 0;
+    let n=0;
+    for(const x of j.doklady){
+      if(!x||typeof x.id!=='string')continue;
+      const d={};['id','created','updated',...F].forEach(k=>{if(x[k]!=null)d[k]=typeof x[k]==='number'?x[k]:String(x[k])});
+      if(typeof x.fotoData==='string'&&x.fotoData.startsWith('data:image/')){const[h,raw]=x.fotoData.split(',');const bin=atob(raw);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const b=new Blob([u8],{type:h.slice(5).split(';')[0]});await putPhoto(d.id,b);d.foto=true}
+      await putDoc(d);n++;
+    }
+    await reload();toast(`Obnovených ${n} ${plural(n)}`);
+  }catch(err){toast('Tento súbor nie je záloha z Moje doklady')}
+};
+$('csvBtn').onclick=()=>{
+  const H=['Dátum','Typ','Predajca','Suma','Mena','DPH','Číslo dokladu','Kód','Popis'];
+  const q=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const s='\ufeff'+[H.join(';'),...filtered().map(d=>[d.datum,d.typ,d.predajca,String(num(d.suma)).replace('.',','),d.mena,d.dph?String(num(d.dph)).replace('.',','):'',d.cislo,d.kod,d.popis].map(q).join(';'))].join('\n');
+  saveFile('doklady-'+($('mon').value||$('yr').value||'vsetky')+'.csv',new Blob([s],{type:'text/csv'}));
+};
+function note(){
+  let lb='';try{lb=localStorage.getItem('lastBackup')||''}catch(e){}
+  $('storeNote').textContent=(lb?'Posledná záloha: '+dayName(lb)+'. ':'Zálohu ste ešte neurobili. ')+(persisted?'Úložisko je chránené pred automatickým mazaním.':'');
+}
+
+/* ---- boot ---- */
+let persisted=false;
+(async()=>{
+  try{idb=await open();await reload()}catch(e){$('list').innerHTML='<p class="empty">Tento prehliadač nedovolí ukladať údaje (napr. súkromné okno).</p>'}
+  try{persisted=await navigator.storage?.persist?.()||false}catch(e){}
+  note();
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

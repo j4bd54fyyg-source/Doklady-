@@ -1,0 +1,1 @@
+qr.js je knižnica html5-qrcode 2.3.8 (https://github.com/mebjas/html5-qrcode), licencia Apache-2.0.
